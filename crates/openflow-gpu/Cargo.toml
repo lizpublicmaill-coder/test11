@@ -1,0 +1,18 @@
+[package]
+name = "openflow-gpu"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+openflow-core = { path = "../openflow-core" }
+openflow-media = { path = "../openflow-media" }
+wgpu.workspace = true
+bytemuck.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+flate2 = "1"
+ab_glyph = "0.2"
+uuid.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
