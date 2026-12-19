@@ -3163,7 +3163,6 @@ fn apply_temperature(buf: &mut [u8], temp: f64) {
 
 fn apply_posterize(buf: &mut [u8], levels: f64) {
     let levels = levels.round().clamp(2.0, 32.0) as u32;
-    let step = 255.0 / (levels - 1) as f64;
     for pixel in buf.chunks_exact_mut(4) {
         for c in 0..3 {
             let v = pixel[c] as f64 / 255.0;
@@ -3421,7 +3420,7 @@ fn apply_film_grain(buf: &mut [u8], w: usize, h: usize, amount: f64, size: f64, 
         return;
     }
     let size = size.clamp(1.0, 8.0);
-    let mut rng = splitmix64(seed as u64);
+    let rng = splitmix64(seed as u64);
     for y in 0..h {
         for x in 0..w {
             let gx = (x as f64 / size).floor() as u32;
@@ -3936,7 +3935,7 @@ fn apply_chroma_key(buf: &mut [u8], r: f64, g: f64, b: f64, tolerance: f64, feat
         let dr = (pixel[0] as f64 - kr) / 255.0;
         let dg = (pixel[1] as f64 - kg) / 255.0;
         let db = (pixel[2] as f64 - kb) / 255.0;
-        let dist = (dr * dr + dg * dg + db * db).sqrt() / std::f64::consts::SQRT_3;
+        let dist = (dr * dr + dg * dg + db * db).sqrt() / 3.0_f64.sqrt();
         let factor = effect_smoothstep(tol, tol + feather, dist);
         pixel[3] = ((pixel[3] as f64 * factor).round().clamp(0.0, 255.0)) as u8;
     }

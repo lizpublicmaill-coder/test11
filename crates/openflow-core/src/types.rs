@@ -1479,7 +1479,8 @@ mod tests {
         let mut incoming = visual(4.0, 4.0);
         incoming.transition_in = Some(fade_spec("fade"));
 
-        let partner = dissolve_partner(&incoming, TransitionEdge::In, &[lower.clone()]);
+        let lowers = [lower.clone()];
+        let partner = dissolve_partner(&incoming, TransitionEdge::In, &lowers);
         assert_eq!(partner.map(|layer| layer.id), Some(lower.id));
 
         // Wipes and dip-to-black stay single-clip effects.
@@ -1508,7 +1509,8 @@ mod tests {
         // The nearest (front-most) candidate wins.
         let far = visual(0.0, 10.0);
         let near = visual(3.0, 3.0);
-        let partner = dissolve_partner(&incoming, TransitionEdge::In, &[far, near.clone()]);
+        let stack = [far, near.clone()];
+        let partner = dissolve_partner(&incoming, TransitionEdge::In, &stack);
         assert_eq!(partner.map(|layer| layer.id), Some(near.id));
     }
 
