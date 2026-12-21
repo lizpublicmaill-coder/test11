@@ -1,0 +1,137 @@
+{
+  "@@locale": "zh",
+
+  "navConnection": "连接",
+  "navControl": "控制",
+  "navAppearance": "外观",
+  "navAbout": "关于",
+
+  "startBtn": "开始",
+  "helpBtn": "帮助文档",
+
+  "connectionPageTitle": "连接",
+  "connectionHeroConnected": "已连接",
+  "connectionHeroConnectedSub": "准备就绪，点击「开始」将本设备作为数位板使用。",
+  "connectionHeroConnecting": "正在连接…",
+  "connectionHeroConnectingSub": "正在等待服务器响应。",
+  "connectionHeroDisconnected": "未连接",
+  "connectionHeroDisconnectedSub": "请在下方输入电脑地址并连接。",
+  "connectionServerTitle": "服务器",
+  "connectionServer": "服务器地址",
+  "connectionServerHint": "192.168.1.10:23052",
+  "connectionServerHelp": "请先在电脑上运行 vTablet 服务端。使用 USB 调试 (ADB) 时会自动连接。",
+  "connectionConnectBtn": "连接",
+  "connectionReconnectBtn": "重新连接",
+  "connectionDisconnectBtn": "断开连接",
+  "connectionDisplaysTitle": "目标显示器",
+  "connectionNoDisplays": "暂无显示器，请先连接服务器。",
+  "connectionDisplayName": "显示器 {index}",
+  "@connectionDisplayName": {
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "connectionDisplaySize": "{width} × {height}",
+  "@connectionDisplaySize": {
+    "placeholders": {
+      "width": {
+        "type": "int",
+        "example": "1920"
+      },
+      "height": {
+        "type": "int",
+        "example": "1080"
+      }
+    }
+  },
+  "latencyMs": "{ms} 毫秒",
+  "@latencyMs": {
+    "placeholders": {
+      "ms": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "succeedConnected": "找到服务器: {url}",
+  "@succeedConnected": {
+    "placeholders": {
+      "url": {
+        "type": "String",
+        "example": "localhost"
+      }
+    }
+  },
+  "failedConnected": "服务器未响应: {url}",
+  "@failedConnected": {
+    "placeholders": {
+      "url": {
+        "type": "String",
+        "example": "localhost"
+      }
+    }
+  },
+  "connectFirstPlease": "请先连接。",
+
+  "controlPageTitle": "控制",
+  "controlPreviewTitle": "输入区域",
+  "controlPreviewHint": "高亮的矩形是本设备屏幕上对应整个电脑显示器的区域。",
+  "controlAreaCoverage": "占本设备屏幕的 {percent}%",
+  "@controlAreaCoverage": {
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "64"
+      }
+    }
+  },
+  "controlAriaScaleLabel": "大小",
+  "controlAriaOffsetXLabel": "水平位置",
+  "controlAriaOffsetYLabel": "垂直位置",
+  "controlResetBtn": "重置",
+  "controlInputTypeTitle": "输入设备",
+  "controlInputTypenamePen": "笔",
+  "controlInputTypenameTouch": "触摸",
+  "controlInputTypenameMouse": "鼠标",
+  "controlInputIgnoreClick": "仅悬停",
+  "controlInputIgnoreClickSub": "不发送笔接触信息，方便在不点击的情况下调整区域。",
+  "controlOtherTitle": "其他设置",
+  "controlPreventSleep": "保持屏幕常亮",
+  "controlPreventSleepSub": "绘制时阻止手机或平板休眠。",
+  "controlShowLatency": "绘制时显示延迟",
+  "controlShowLatencySub": "角落里的半透明按钮，连续点击两次即可退出。",
+
+  "appearancePageTitle": "外观",
+  "appearanceLanguageTitle": "语言",
+  "languageSystem": "跟随系统",
+  "languageEnglish": "English",
+  "languageChinese": "中文",
+  "appearanceThemeTitle": "主题",
+  "themeSystem": "跟随系统",
+  "themeLight": "浅色",
+  "themeDark": "深色",
+  "appearanceAccentTitle": "主题色",
+
+  "aboutPageTitle": "关于",
+  "aboutTagline": "把平板或手机变成 osu! 数位板。",
+  "aboutVersion": "版本 {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "3.1.0"
+      }
+    }
+  },
+  "aboutGithubBtn": "访问 GitHub 仓库",
+  "aboutCredits": "原项目作者 Teages，新增界面重制与英文本地化。",
+  "aboutLicense": "基于 MIT 许可证发布。",
+
+  "tabletTapAgainToExit": "再点一次以退出。",
+  "lostConnectTitle": "连接已断开",
+  "lostConnect": "与服务器的连接已断开。",
+  "okBtn": "好的"
+}

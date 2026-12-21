@@ -1,0 +1,137 @@
+{
+  "@@locale": "en",
+
+  "navConnection": "Connect",
+  "navControl": "Control",
+  "navAppearance": "Appearance",
+  "navAbout": "About",
+
+  "startBtn": "Start",
+  "helpBtn": "Help",
+
+  "connectionPageTitle": "Connection",
+  "connectionHeroConnected": "Connected",
+  "connectionHeroConnectedSub": "Ready. Tap Start to use this device as a tablet.",
+  "connectionHeroConnecting": "Connecting…",
+  "connectionHeroConnectingSub": "Waiting for the server to answer.",
+  "connectionHeroDisconnected": "Not connected",
+  "connectionHeroDisconnectedSub": "Enter your PC's address below and connect.",
+  "connectionServerTitle": "Server",
+  "connectionServer": "Server address",
+  "connectionServerHint": "192.168.1.10:23052",
+  "connectionServerHelp": "Run the vTablet server on your PC first. With USB debugging (ADB) the app connects by itself.",
+  "connectionConnectBtn": "Connect",
+  "connectionReconnectBtn": "Reconnect",
+  "connectionDisconnectBtn": "Disconnect",
+  "connectionDisplaysTitle": "Target display",
+  "connectionNoDisplays": "No displays yet. Connect to a server to see its displays.",
+  "connectionDisplayName": "Display {index}",
+  "@connectionDisplayName": {
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "connectionDisplaySize": "{width} × {height}",
+  "@connectionDisplaySize": {
+    "placeholders": {
+      "width": {
+        "type": "int",
+        "example": "1920"
+      },
+      "height": {
+        "type": "int",
+        "example": "1080"
+      }
+    }
+  },
+  "latencyMs": "{ms} ms",
+  "@latencyMs": {
+    "placeholders": {
+      "ms": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "succeedConnected": "Server found: {url}",
+  "@succeedConnected": {
+    "placeholders": {
+      "url": {
+        "type": "String",
+        "example": "localhost"
+      }
+    }
+  },
+  "failedConnected": "Server not responding: {url}",
+  "@failedConnected": {
+    "placeholders": {
+      "url": {
+        "type": "String",
+        "example": "localhost"
+      }
+    }
+  },
+  "connectFirstPlease": "Please connect first.",
+
+  "controlPageTitle": "Control",
+  "controlPreviewTitle": "Active area",
+  "controlPreviewHint": "The highlighted rectangle is the part of this screen that maps to your whole PC display.",
+  "controlAreaCoverage": "{percent}% of this screen",
+  "@controlAreaCoverage": {
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "64"
+      }
+    }
+  },
+  "controlAriaScaleLabel": "Size",
+  "controlAriaOffsetXLabel": "Horizontal position",
+  "controlAriaOffsetYLabel": "Vertical position",
+  "controlResetBtn": "Reset",
+  "controlInputTypeTitle": "Input devices",
+  "controlInputTypenamePen": "Pen",
+  "controlInputTypenameTouch": "Touch",
+  "controlInputTypenameMouse": "Mouse",
+  "controlInputIgnoreClick": "Hover only",
+  "controlInputIgnoreClickSub": "Never send pen contact. Handy for tuning the area without clicking.",
+  "controlOtherTitle": "Other",
+  "controlPreventSleep": "Keep screen awake",
+  "controlPreventSleepSub": "Stops the phone or tablet from sleeping while drawing.",
+  "controlShowLatency": "Show latency while drawing",
+  "controlShowLatencySub": "A faint button in the corner. Tap it twice to exit.",
+
+  "appearancePageTitle": "Appearance",
+  "appearanceLanguageTitle": "Language",
+  "languageSystem": "System",
+  "languageEnglish": "English",
+  "languageChinese": "中文",
+  "appearanceThemeTitle": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "appearanceAccentTitle": "Accent color",
+
+  "aboutPageTitle": "About",
+  "aboutTagline": "Use your tablet or phone as an osu! digitizer.",
+  "aboutVersion": "Version {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "3.1.0"
+      }
+    }
+  },
+  "aboutGithubBtn": "View on GitHub",
+  "aboutCredits": "Original project by Teages. UI rework and English localization added.",
+  "aboutLicense": "Released under the MIT License.",
+
+  "tabletTapAgainToExit": "Tap again to exit.",
+  "lostConnectTitle": "Connection lost",
+  "lostConnect": "The connection to the server was lost.",
+  "okBtn": "OK"
+}
