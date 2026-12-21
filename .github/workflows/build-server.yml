@@ -1,0 +1,46 @@
+name: Build Golang Server
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  Build-Server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        uses: crazy-max/ghaction-xgo@v3
+        with:
+          xgo_version: latest
+          go_version: latest
+          dest: build
+          prefix: vtablet
+          targets: windows/amd64,windows/386
+          v: true
+          x: true
+          race: false
+          ldflags: -H=windowsgui -s -w
+          buildmode: default
+          trimpath: true
+          working_dir: ./server
+
+      - name: Run UPX
+        uses: crazy-max/ghaction-upx@v3
+        with:
+          version: latest
+          files: |
+            server/build/*.exe
+          args: --best
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vTablet_server_windows_386
+          path: server/build/vtablet-windows-386.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vTablet_server_windows_amd64
+          path: server/build/vtablet-windows-amd64.exe

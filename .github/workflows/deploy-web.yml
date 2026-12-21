@@ -1,0 +1,38 @@
+name: Deploy Web
+
+on:
+  workflow_dispatch:
+
+jobs:
+  Deploy-Web:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    defaults:
+      run:
+        working-directory: ./client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.27.4
+          cache: true
+      - run: flutter pub get
+      - run: flutter build web --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vTablet_client_web
+          path: client/build/web
+
+      # Only runs for the original maintainer, who owns the Cloudflare project.
+      - name: Publish to Cloudflare Pages
+        if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
+        uses: cloudflare/pages-action@v1
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: 5b730025d7878dcd418287d4e2b66d8e
+          projectName: vtablet-app
+          directory: client/build/web
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
