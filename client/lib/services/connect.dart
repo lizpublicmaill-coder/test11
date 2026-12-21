@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -135,12 +134,15 @@ class WsClient {
 
     // Becomes "connected" as soon as the handshake completes instead of
     // waiting for the first ping round trip.
-    channel.ready.then((_) {
-      if (state == WsConnectionState.pending) {
-        _setState(WsConnectionState.connected);
-        _ping();
-      }
-    }).catchError(_onError);
+    channel.ready.then<void>(
+      (_) {
+        if (state == WsConnectionState.pending) {
+          _setState(WsConnectionState.connected);
+          _ping();
+        }
+      },
+      onError: (Object e) => _onError(e),
+    );
 
     channel.stream.listen(
       _onMessage,
