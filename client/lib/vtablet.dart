@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:vtablet/area.dart';
 import 'package:vtablet/components/delay.dart';
 import 'package:vtablet/configs.dart';
 import 'package:vtablet/services/connect.dart';
+import 'package:vtablet/services/stream.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 class _Cursor {
@@ -17,7 +19,30 @@ class _Cursor {
   final bool down;
 }
 
-/// The full-screen drawing surface that streams pen input to the PC.
+/// One local sketch line. Never sent to the PC.
+class _Stroke {
+  _Stroke(this.color);
+  final Color color;
+  final List<Offset> points = [];
+  final List<double> widths = [];
+}
+
+const List<Color> _sketchColors = [
+  Color(0xFFFFFFFF),
+  Color(0xFFFF66AA),
+  Color(0xFF5BC0FF),
+  Color(0xFF7CFC9A),
+  Color(0xFFFFD84D),
+  Color(0xFFFF5A5A),
+];
+
+// Stream presets: width in pixels and JPEG quality for Low / Medium / High.
+const List<int> _streamWidths = [960, 1280, 1920];
+const List<int> _streamQualities = [50, 60, 70];
+
+/// The full-screen drawing surface. In control mode it streams pen input to
+/// the PC (and shows the PC screen inside the active area); in sketch mode it
+/// draws locally on top of the picture.
 class TabletPage extends StatefulWidget {
   const TabletPage({super.key});
 
@@ -39,6 +64,11 @@ class _TabletPageState extends State<TabletPage> {
   final bool _keepAwake = Configs.preventSleep.get();
 
   final ValueNotifier<_Cursor?> _cursor = ValueNotifier<_Cursor?>(null);
+  final ValueNotifier<int> _sketchTick = ValueNotifier<int>(0);
+  final List<_Stroke> _strokes = [];
+  _Stroke? _current;
+  bool _sketch = false;
+  int _colorIndex = 0;
 
   Rect _area = Rect.zero;
   int _lastExitRequest = 0;
@@ -50,6 +80,7 @@ class _TabletPageState extends State<TabletPage> {
     VTabletWS.state.addListener(_onConnectionChanged);
     _safely(() => WakelockPlus.toggle(enable: _keepAwake));
     _safely(() => FullScreenWindow.setFullScreen(true));
+    _startStream();
   }
 
   @override
@@ -57,10 +88,26 @@ class _TabletPageState extends State<TabletPage> {
     // Runs on every exit path. The old code removed its listeners in only some
     // of them, so a stale "connection lost" dialog could fire later.
     VTabletWS.state.removeListener(_onConnectionChanged);
+    ScreenStream.stop();
     _cursor.dispose();
+    _sketchTick.dispose();
     _safely(() => WakelockPlus.disable());
     _safely(() => FullScreenWindow.setFullScreen(false));
     super.dispose();
+  }
+
+  void _startStream() {
+    if (!Configs.streamEnabled.get()) return;
+    final uid = Services.activeScreenUid.value;
+    if (uid == null) return;
+    final preset = Configs.streamQuality.get().clamp(0, 2).toInt();
+    ScreenStream.start(
+      host: Services.serverHost.value.trim(),
+      screenUid: uid,
+      width: _streamWidths[preset],
+      quality: _streamQualities[preset],
+      fps: Configs.streamFps.get() >= 60 ? 60 : 30,
+    );
   }
 
   void _safely(Future<void> Function() action) {
@@ -101,15 +148,82 @@ class _TabletPageState extends State<TabletPage> {
       return;
     }
     _lastExitRequest = now;
+    _snack(context.l10n.tabletTapAgainToExit);
+  }
+
+  void _snack(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        content: Text(context.l10n.tabletTapAgainToExit),
+        content: Text(message),
         duration: const Duration(seconds: 1),
       ));
   }
 
+  // ---- Sketch mode -------------------------------------------------------
+
+  void _toggleSketch() {
+    final l10n = context.l10n;
+    setState(() {
+      _sketch = !_sketch;
+      _current = null;
+    });
+    _cursor.value = null;
+    _snack(_sketch ? l10n.tabletModeSketch : l10n.tabletModeControl);
+  }
+
+  void _cycleColor() =>
+      setState(() => _colorIndex = (_colorIndex + 1) % _sketchColors.length);
+
+  void _undo() {
+    if (_strokes.isEmpty) return;
+    _strokes.removeLast();
+    _current = null;
+    _sketchTick.value++;
+  }
+
+  void _clearSketch() {
+    _strokes.clear();
+    _current = null;
+    _sketchTick.value++;
+  }
+
+  void _onSketchPointer(PointerEvent e) {
+    if (e is PointerDownEvent) {
+      final stroke = _Stroke(_sketchColors[_colorIndex]);
+      _addPoint(stroke, e);
+      _strokes.add(stroke);
+      _current = stroke;
+    } else if (e is PointerMoveEvent && _current != null) {
+      _addPoint(_current!, e);
+    } else if (e is PointerUpEvent || e is PointerCancelEvent) {
+      _current = null;
+    } else {
+      return; // hover does nothing in sketch mode
+    }
+    _sketchTick.value++;
+  }
+
+  void _addPoint(_Stroke stroke, PointerEvent e) {
+    var width = 4.0;
+    final isPen = e.kind == PointerDeviceKind.stylus ||
+        e.kind == PointerDeviceKind.invertedStylus;
+    final range = e.pressureMax - e.pressureMin;
+    if (isPen && range > 0) {
+      final n = ((e.pressure - e.pressureMin) / range).clamp(0.0, 1.0);
+      width = 2.0 + n.toDouble() * 6.0;
+    }
+    stroke.points.add(e.localPosition);
+    stroke.widths.add(width);
+  }
+
+  // ---- Control mode ------------------------------------------------------
+
   void _onPointer(PointerEvent e) {
+    if (_sketch) {
+      _onSketchPointer(e);
+      return;
+    }
     if (_area.isEmpty) return;
 
     switch (e.kind) {
@@ -167,6 +281,7 @@ class _TabletPageState extends State<TabletPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final accent = Theme.of(context).colorScheme.primary;
 
     return PopScope(
@@ -201,6 +316,9 @@ class _TabletPageState extends State<TabletPage> {
                         area: _area,
                         accent: accent,
                         cursor: _cursor,
+                        frame: ScreenStream.frame,
+                        strokes: _strokes,
+                        sketchTick: _sketchTick,
                       ),
                       size: Size.infinite,
                     ),
@@ -221,6 +339,49 @@ class _TabletPageState extends State<TabletPage> {
                           ),
                   ),
                 ),
+                Positioned(
+                  right: 12,
+                  bottom: 12,
+                  child: SafeArea(
+                    child: Opacity(
+                      opacity: 0.55,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (_sketch) ...[
+                            IconButton.filledTonal(
+                              tooltip: l10n.tabletSketchColor,
+                              onPressed: _cycleColor,
+                              icon: Icon(
+                                Icons.circle,
+                                color: _sketchColors[_colorIndex],
+                              ),
+                            ),
+                            IconButton.filledTonal(
+                              tooltip: l10n.tabletSketchUndo,
+                              onPressed: _undo,
+                              icon: const Icon(Icons.undo_rounded),
+                            ),
+                            IconButton.filledTonal(
+                              tooltip: l10n.tabletSketchClear,
+                              onPressed: _clearSketch,
+                              icon: const Icon(Icons.delete_outline_rounded),
+                            ),
+                          ],
+                          IconButton.filled(
+                            tooltip: l10n.tabletToggleMode,
+                            onPressed: _toggleSketch,
+                            icon: Icon(
+                              _sketch
+                                  ? Icons.brush_rounded
+                                  : Icons.mouse_rounded,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ],
             );
           },
@@ -235,27 +396,48 @@ class _SurfacePainter extends CustomPainter {
     required this.area,
     required this.accent,
     required this.cursor,
-  }) : super(repaint: cursor);
+    required this.frame,
+    required this.strokes,
+    required this.sketchTick,
+  }) : super(repaint: Listenable.merge([cursor, frame, sketchTick]));
 
   final Rect area;
   final Color accent;
   final ValueNotifier<_Cursor?> cursor;
+  final ValueNotifier<ui.Image?> frame;
+  final List<_Stroke> strokes;
+  final ValueNotifier<int> sketchTick;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (area.isEmpty) return;
 
     final rrect = RRect.fromRectAndRadius(area, const Radius.circular(10));
-    canvas.drawRRect(rrect, Paint()..color = accent.withValues(alpha: 0.08));
+    final image = frame.value;
 
-    final grid = Paint()
-      ..color = Colors.white.withValues(alpha: 0.05)
-      ..strokeWidth = 1;
-    for (var i = 1; i < 4; i++) {
-      final dx = area.left + area.width * i / 4;
-      final dy = area.top + area.height * i / 4;
-      canvas.drawLine(Offset(dx, area.top), Offset(dx, area.bottom), grid);
-      canvas.drawLine(Offset(area.left, dy), Offset(area.right, dy), grid);
+    if (image != null) {
+      // The PC screen, stretched over the active area.
+      canvas.save();
+      canvas.clipRRect(rrect);
+      canvas.drawImageRect(
+        image,
+        Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
+        area,
+        Paint()..filterQuality = FilterQuality.medium,
+      );
+      canvas.restore();
+    } else {
+      canvas.drawRRect(rrect, Paint()..color = accent.withValues(alpha: 0.08));
+
+      final grid = Paint()
+        ..color = Colors.white.withValues(alpha: 0.05)
+        ..strokeWidth = 1;
+      for (var i = 1; i < 4; i++) {
+        final dx = area.left + area.width * i / 4;
+        final dy = area.top + area.height * i / 4;
+        canvas.drawLine(Offset(dx, area.top), Offset(dx, area.bottom), grid);
+        canvas.drawLine(Offset(area.left, dy), Offset(area.right, dy), grid);
+      }
     }
 
     canvas.drawRRect(
@@ -265,6 +447,25 @@ class _SurfacePainter extends CustomPainter {
         ..strokeWidth = 2
         ..color = accent.withValues(alpha: 0.55),
     );
+
+    for (final stroke in strokes) {
+      final paint = Paint()
+        ..color = stroke.color
+        ..strokeCap = StrokeCap.round
+        ..style = PaintingStyle.stroke;
+      if (stroke.points.length == 1) {
+        canvas.drawCircle(
+          stroke.points.first,
+          stroke.widths.first / 2,
+          Paint()..color = stroke.color,
+        );
+        continue;
+      }
+      for (var i = 1; i < stroke.points.length; i++) {
+        paint.strokeWidth = stroke.widths[i];
+        canvas.drawLine(stroke.points[i - 1], stroke.points[i], paint);
+      }
+    }
 
     final c = cursor.value;
     if (c != null) {

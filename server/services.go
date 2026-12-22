@@ -38,6 +38,7 @@ func initWebServices(port int) {
 			continue
 		}
 		http.Handle(fmt.Sprintf("/digi/%s", screen.Uid), connectFactory(screen.Uid))
+		http.Handle(fmt.Sprintf("/stream/%s", screen.Uid), streamFactory(screen.Uid))
 	}
 
 	logger.Log("Listening on %s", *addr)

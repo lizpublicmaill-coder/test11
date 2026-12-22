@@ -1,14 +1,11 @@
 {
   "@@locale": "zh",
-
   "navConnection": "连接",
   "navControl": "控制",
   "navAppearance": "外观",
   "navAbout": "关于",
-
   "startBtn": "开始",
   "helpBtn": "帮助文档",
-
   "connectionPageTitle": "连接",
   "connectionHeroConnected": "已连接",
   "connectionHeroConnectedSub": "准备就绪，点击「开始」将本设备作为数位板使用。",
@@ -75,7 +72,6 @@
     }
   },
   "connectFirstPlease": "请先连接。",
-
   "controlPageTitle": "控制",
   "controlPreviewTitle": "输入区域",
   "controlPreviewHint": "高亮的矩形是本设备屏幕上对应整个电脑显示器的区域。",
@@ -103,7 +99,6 @@
   "controlPreventSleepSub": "绘制时阻止手机或平板休眠。",
   "controlShowLatency": "绘制时显示延迟",
   "controlShowLatencySub": "角落里的半透明按钮，连续点击两次即可退出。",
-
   "appearancePageTitle": "外观",
   "appearanceLanguageTitle": "语言",
   "languageSystem": "跟随系统",
@@ -114,7 +109,6 @@
   "themeLight": "浅色",
   "themeDark": "深色",
   "appearanceAccentTitle": "主题色",
-
   "aboutPageTitle": "关于",
   "aboutTagline": "把平板或手机变成 osu! 数位板。",
   "aboutVersion": "版本 {version}",
@@ -129,9 +123,31 @@
   "aboutGithubBtn": "访问 GitHub 仓库",
   "aboutCredits": "原项目作者 Teages，新增界面重制与英文本地化。",
   "aboutLicense": "基于 MIT 许可证发布。",
-
   "tabletTapAgainToExit": "再点一次以退出。",
   "lostConnectTitle": "连接已断开",
   "lostConnect": "与服务器的连接已断开。",
-  "okBtn": "好的"
+  "okBtn": "好的",
+  "controlStreamTitle": "屏幕串流",
+  "controlStreamEnable": "显示电脑屏幕",
+  "controlStreamEnableSub": "把电脑显示器画面串流到输入区域，方便边看边画。需要更新后的服务端。",
+  "controlStreamQuality": "画质",
+  "streamQualityLow": "低",
+  "streamQualityMedium": "中",
+  "streamQualityHigh": "高",
+  "controlStreamFps": "帧率",
+  "fpsValue": "{fps} 帧/秒",
+  "tabletModeControl": "正在控制电脑",
+  "tabletModeSketch": "涂鸦模式：不会发送到电脑",
+  "tabletToggleMode": "切换绘图模式",
+  "tabletSketchColor": "更换颜色",
+  "tabletSketchUndo": "撤销",
+  "tabletSketchClear": "清除涂鸦",
+  "@fpsValue": {
+    "placeholders": {
+      "fps": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  }
 }

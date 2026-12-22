@@ -22,6 +22,11 @@ class Configs {
   // Other
   static final preventSleep = Config<bool>('other.preventSleep', true);
 
+  // Screen streaming (PC screen shown inside the active area)
+  static final streamEnabled = Config<bool>('stream.enabled', true);
+  static final streamQuality = Config<int>('stream.quality', 1); // 0 low..2 high
+  static final streamFps = Config<int>('stream.fps', 30);
+
   // UI
   static final uiShowDelay = Config<bool>('ui.showDelay', true);
   static final uiThemeMode = Config<String>('ui.themeMode', 'system');

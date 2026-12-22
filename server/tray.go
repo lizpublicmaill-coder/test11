@@ -14,7 +14,7 @@ import (
 
 var (
 	appName    = "vTablet"
-	appVersion = "v3.0.0"
+	appVersion = "v3.1.0"
 )
 
 func initTray(onExit func()) {

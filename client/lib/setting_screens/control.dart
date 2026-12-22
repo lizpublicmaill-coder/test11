@@ -30,6 +30,10 @@ class _ControlPageState extends State<ControlPage> {
   late bool _keepAwake = Configs.preventSleep.get();
   late bool _showLatency = Configs.uiShowDelay.get();
 
+  late bool _streamEnabled = Configs.streamEnabled.get();
+  late int _streamQuality = Configs.streamQuality.get().clamp(0, 2).toInt();
+  late int _streamFps = Configs.streamFps.get() >= 60 ? 60 : 30;
+
   void _reset() {
     setState(() {
       _scale = _defaultScale;
@@ -208,6 +212,66 @@ class _ControlPageState extends State<ControlPage> {
                   Configs.inputIgnoreClick.set(v);
                 },
               ),
+            ],
+          ),
+        ),
+        Panel(
+          title: l10n.controlStreamTitle,
+          icon: Icons.cast_rounded,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _SwitchRow(
+                title: l10n.controlStreamEnable,
+                subtitle: l10n.controlStreamEnableSub,
+                value: _streamEnabled,
+                onChanged: (v) {
+                  setState(() => _streamEnabled = v);
+                  Configs.streamEnabled.set(v);
+                },
+              ),
+              if (_streamEnabled) ...[
+                const SizedBox(height: 8),
+                Text(l10n.controlStreamQuality, style: text.bodyMedium),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<int>(
+                    showSelectedIcon: false,
+                    segments: [
+                      ButtonSegment(
+                          value: 0, label: Text(l10n.streamQualityLow)),
+                      ButtonSegment(
+                          value: 1, label: Text(l10n.streamQualityMedium)),
+                      ButtonSegment(
+                          value: 2, label: Text(l10n.streamQualityHigh)),
+                    ],
+                    selected: {_streamQuality},
+                    onSelectionChanged: (s) {
+                      setState(() => _streamQuality = s.first);
+                      Configs.streamQuality.set(s.first);
+                    },
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(l10n.controlStreamFps, style: text.bodyMedium),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<int>(
+                    showSelectedIcon: false,
+                    segments: [
+                      ButtonSegment(value: 30, label: Text(l10n.fpsValue(30))),
+                      ButtonSegment(value: 60, label: Text(l10n.fpsValue(60))),
+                    ],
+                    selected: {_streamFps},
+                    onSelectionChanged: (s) {
+                      setState(() => _streamFps = s.first);
+                      Configs.streamFps.set(s.first);
+                    },
+                  ),
+                ),
+              ],
             ],
           ),
         ),

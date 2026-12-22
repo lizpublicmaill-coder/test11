@@ -27,6 +27,12 @@ bugs, adds an **English / 中文 language switch**, and reworks the UI.
 3. Pick the target display, tune the active area on the Control page, press
    **Start**. Tap the faint latency button twice (or press back twice) to exit.
 
+**Screen streaming:** the PC display is shown inside the active area so you can
+see what you draw (Control → Screen streaming; needs the updated server).
+**Drawing mode:** on the pen screen, the brush button switches between
+controlling the PC and a local sketch layer (colors, undo, clear) that is never
+sent to the PC.
+
 Language, theme and accent color are under **Appearance**.
 
 ## Building
@@ -35,7 +41,8 @@ Client (Flutter 3.27+, Dart 3.6+):
 
 ```sh
 cd client
-flutter pub get        # also generates lib/l10n/app_localizations*.dart
+flutter pub get
+flutter gen-l10n       # generates lib/l10n/app_localizations*.dart
 flutter run            # or: flutter build apk --release
 ```
 
@@ -53,6 +60,12 @@ GitHub Actions workflows for both are in `.github/workflows`.
 Copy `client/lib/l10n/app_en.arb` to `app_<code>.arb`, translate the values, and
 add the code to the segmented button in
 `client/lib/setting_screens/appearance.dart` and to `AppSettings.load`.
+
+## Streaming protocol
+
+`ws://host:23052/stream/<uid>?w=1280&q=60&fps=30` sends one binary WebSocket
+message per frame, each a complete JPEG of that display. The server captures
+with GDI (no extra dependencies); `w` is the width in pixels, `q` JPEG quality.
 
 ## Protocol
 

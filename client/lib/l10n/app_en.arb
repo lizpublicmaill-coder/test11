@@ -1,14 +1,11 @@
 {
   "@@locale": "en",
-
   "navConnection": "Connect",
   "navControl": "Control",
   "navAppearance": "Appearance",
   "navAbout": "About",
-
   "startBtn": "Start",
   "helpBtn": "Help",
-
   "connectionPageTitle": "Connection",
   "connectionHeroConnected": "Connected",
   "connectionHeroConnectedSub": "Ready. Tap Start to use this device as a tablet.",
@@ -75,7 +72,6 @@
     }
   },
   "connectFirstPlease": "Please connect first.",
-
   "controlPageTitle": "Control",
   "controlPreviewTitle": "Active area",
   "controlPreviewHint": "The highlighted rectangle is the part of this screen that maps to your whole PC display.",
@@ -103,7 +99,6 @@
   "controlPreventSleepSub": "Stops the phone or tablet from sleeping while drawing.",
   "controlShowLatency": "Show latency while drawing",
   "controlShowLatencySub": "A faint button in the corner. Tap it twice to exit.",
-
   "appearancePageTitle": "Appearance",
   "appearanceLanguageTitle": "Language",
   "languageSystem": "System",
@@ -114,7 +109,6 @@
   "themeLight": "Light",
   "themeDark": "Dark",
   "appearanceAccentTitle": "Accent color",
-
   "aboutPageTitle": "About",
   "aboutTagline": "Use your tablet or phone as an osu! digitizer.",
   "aboutVersion": "Version {version}",
@@ -129,9 +123,31 @@
   "aboutGithubBtn": "View on GitHub",
   "aboutCredits": "Original project by Teages. UI rework and English localization added.",
   "aboutLicense": "Released under the MIT License.",
-
   "tabletTapAgainToExit": "Tap again to exit.",
   "lostConnectTitle": "Connection lost",
   "lostConnect": "The connection to the server was lost.",
-  "okBtn": "OK"
+  "okBtn": "OK",
+  "controlStreamTitle": "Screen streaming",
+  "controlStreamEnable": "Show PC screen",
+  "controlStreamEnableSub": "Streams your display into the active area so you can see what you draw. Needs the updated server.",
+  "controlStreamQuality": "Quality",
+  "streamQualityLow": "Low",
+  "streamQualityMedium": "Medium",
+  "streamQualityHigh": "High",
+  "controlStreamFps": "Frame rate",
+  "fpsValue": "{fps} fps",
+  "tabletModeControl": "Controlling the PC",
+  "tabletModeSketch": "Sketch mode: nothing is sent to the PC",
+  "tabletToggleMode": "Switch drawing mode",
+  "tabletSketchColor": "Change color",
+  "tabletSketchUndo": "Undo",
+  "tabletSketchClear": "Clear sketch",
+  "@fpsValue": {
+    "placeholders": {
+      "fps": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  }
 }
